@@ -131,7 +131,7 @@
     }
 
     .home-inner {
-      width: min(920px, 100%);
+      width: min(1180px, 100%);
     }
 
     .home-heading {
@@ -161,7 +161,7 @@
 
     .mode-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 18px;
     }
 
@@ -182,6 +182,10 @@
       border-top-color: var(--amber);
     }
 
+    .mode-card.worksheet {
+      border-top-color: var(--focus);
+    }
+
     .mode-card .mode-label {
       color: var(--teal);
       font-size: 0.84rem;
@@ -190,6 +194,10 @@
 
     .mode-card.quiz .mode-label {
       color: #875600;
+    }
+
+    .mode-card.worksheet .mode-label {
+      color: #1849a9;
     }
 
     .mode-card h2 {
@@ -210,6 +218,13 @@
     .mode-card.quiz button {
       border-color: var(--amber);
       background: var(--amber);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .mode-card.worksheet button {
+      border-color: var(--focus);
+      background: var(--focus);
       color: #ffffff;
       font-weight: 800;
     }
@@ -795,6 +810,252 @@
       margin-top: 22px;
     }
 
+    .worksheet-builder {
+      display: grid;
+      gap: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .worksheet-builder h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .worksheet-settings {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.4fr) minmax(130px, 0.5fr) minmax(170px, 0.7fr);
+      gap: 14px;
+      align-items: end;
+    }
+
+    .text-input,
+    .number-input {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      padding: 0 12px;
+    }
+
+    .worksheet-options {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+    }
+
+    .worksheet-types {
+      min-width: 0;
+      margin: 0;
+      border: 0;
+      padding: 0;
+    }
+
+    .worksheet-types legend {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .check-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .check-option {
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fbfaf7;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    .check-option input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--teal);
+    }
+
+    .worksheet-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .builder-feedback {
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .builder-feedback.bad {
+      color: var(--rose);
+    }
+
+    .worksheet-empty {
+      min-height: 280px;
+      display: grid;
+      place-items: center;
+      margin-top: 18px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    .worksheet-output {
+      margin-top: 18px;
+    }
+
+    .worksheet-output-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .worksheet-output-toolbar h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .worksheet-preview-shell {
+      overflow-x: auto;
+      display: grid;
+      justify-items: center;
+      gap: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #dcd8d0;
+      padding: 22px;
+    }
+
+    .paper-page {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      display: flex;
+      flex-direction: column;
+      flex: 0 0 auto;
+      border: 1px solid #c7c2b9;
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(32, 33, 36, 0.16);
+      padding: 14mm 15mm 12mm;
+      color: #111111;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", Arial, sans-serif;
+    }
+
+    .paper-header {
+      border-bottom: 1.5px solid #111111;
+      padding-bottom: 5mm;
+    }
+
+    .paper-header h1 {
+      margin: 0;
+      text-align: center;
+      font-size: 19pt;
+      letter-spacing: 0;
+    }
+
+    .paper-meta {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 0.8fr 0.8fr;
+      gap: 5mm;
+      margin-top: 6mm;
+      font-size: 11pt;
+    }
+
+    .paper-meta span {
+      white-space: nowrap;
+    }
+
+    .paper-instruction {
+      display: flex;
+      justify-content: space-between;
+      gap: 10mm;
+      margin-top: 4mm;
+      font-size: 9.5pt;
+    }
+
+    .paper-question-list {
+      display: grid;
+      gap: 3.2mm;
+      margin: 7mm 0 0;
+      padding-left: 9mm;
+    }
+
+    .paper-question-list li {
+      min-height: 22mm;
+      break-inside: avoid;
+      padding-left: 2mm;
+    }
+
+    .paper-formula {
+      font-size: 12.5pt;
+      line-height: 2;
+      overflow-wrap: anywhere;
+    }
+
+    .paper-formula sup {
+      font-size: 0.65em;
+      line-height: 0;
+    }
+
+    .paper-blank {
+      width: 32mm;
+      height: 1.25em;
+      display: inline-block;
+      vertical-align: middle;
+      border-bottom: 1.5px solid #111111;
+      margin: 0 1.2mm;
+    }
+
+    .paper-blank.sign {
+      width: 9mm;
+    }
+
+    .paper-footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: auto;
+      border-top: 1px solid #777777;
+      padding-top: 3mm;
+      color: #555555;
+      font-size: 8.5pt;
+    }
+
+    .answer-page .paper-question-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3mm 12mm;
+    }
+
+    .answer-page .paper-question-list li {
+      min-height: 10mm;
+    }
+
+    .answer-line {
+      font-size: 11pt;
+      line-height: 1.5;
+    }
+
     .history {
       display: grid;
       gap: 8px;
@@ -860,6 +1121,12 @@
         grid-template-columns: 1fr;
       }
 
+      .mode-grid,
+      .worksheet-settings,
+      .worksheet-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
       .context-values {
         justify-content: flex-start;
       }
@@ -904,7 +1171,9 @@
       .mode-grid,
       .analysis-summary,
       .category-result-grid,
-      .result-header {
+      .result-header,
+      .worksheet-settings,
+      .worksheet-options {
         grid-template-columns: 1fr;
       }
 
@@ -937,6 +1206,71 @@
       .score-strip {
         width: 100%;
       }
+
+      .worksheet-actions,
+      .worksheet-actions button,
+      .worksheet-output-toolbar,
+      .worksheet-output-toolbar .action-group {
+        width: 100%;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff;
+      }
+
+      .app-shell > .screen,
+      .dialog-backdrop {
+        display: none !important;
+      }
+
+      #worksheetScreen {
+        display: block !important;
+      }
+
+      #worksheetScreen .topbar,
+      #worksheetScreen .worksheet-builder,
+      #worksheetScreen .worksheet-empty,
+      #worksheetScreen .worksheet-output-toolbar {
+        display: none !important;
+      }
+
+      #worksheetScreen .content,
+      #worksheetOutput {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+
+      .worksheet-preview-shell {
+        display: block;
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .paper-page {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0;
+        border: 0;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+      }
+
+      .paper-page:last-child {
+        break-after: auto;
+        page-break-after: auto;
+      }
     }
   </style>
 </head>
@@ -965,6 +1299,13 @@
             <h2>10 題小測驗</h2>
             <p>每題 10 分，答題後立即鎖定；完成後查看總分、作答時間與各題型強弱項。</p>
             <button id="openQuizButton" type="button">開始小測驗</button>
+          </article>
+
+          <article class="mode-card worksheet">
+            <span class="mode-label">考卷產生器</span>
+            <h2>自訂練習考卷</h2>
+            <p>選擇題數、題型與數字類型，產生固定 A4 排版並儲存為 PDF 或文字檔。</p>
+            <button id="openWorksheetButton" type="button">製作考卷</button>
           </article>
         </div>
       </div>
@@ -1139,6 +1480,83 @@
             <button class="primary" id="retryQuizButton" type="button">再測驗一次</button>
             <button class="ghost" id="resultHomeButton" type="button">回首頁</button>
           </div>
+        </section>
+      </main>
+    </section>
+
+    <section class="screen" id="worksheetScreen" hidden>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <div class="brand-mark">A4</div>
+            <div>
+              <h1>乘法公式考卷產生器</h1>
+              <p>自訂題數與題型，產生固定版面的列印考卷</p>
+            </div>
+          </div>
+          <button class="ghost" id="worksheetHomeButton" type="button">回首頁</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="worksheet-builder" aria-labelledby="worksheetSettingsTitle">
+          <h2 id="worksheetSettingsTitle">考卷設定</h2>
+
+          <div class="worksheet-settings">
+            <div class="field">
+              <label for="worksheetTitle">考卷標題</label>
+              <input class="text-input" id="worksheetTitle" type="text" value="乘法公式練習考卷" maxlength="40">
+            </div>
+            <div class="field">
+              <label for="worksheetCount">題目數量</label>
+              <input class="number-input" id="worksheetCount" type="number" value="10" min="1" max="40" step="1">
+            </div>
+            <div class="field">
+              <label for="worksheetValueType">數字類型</label>
+              <select id="worksheetValueType">
+                <option value="mixed">混合</option>
+                <option value="integer">整數</option>
+                <option value="fraction">分數</option>
+                <option value="decimal">小數</option>
+                <option value="monomial">單項式</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="worksheet-options">
+            <fieldset class="worksheet-types">
+              <legend>題目類型</legend>
+              <div class="check-row">
+                <label class="check-option"><input type="checkbox" name="worksheetGroup" value="sum-square" checked>和的平方</label>
+                <label class="check-option"><input type="checkbox" name="worksheetGroup" value="diff-square" checked>差的平方</label>
+                <label class="check-option"><input type="checkbox" name="worksheetGroup" value="coefficient-square" checked>含係數平方</label>
+                <label class="check-option"><input type="checkbox" name="worksheetGroup" value="difference-product" checked>平方差公式</label>
+              </div>
+            </fieldset>
+
+            <div class="worksheet-actions">
+              <label class="check-option"><input id="worksheetIncludeAnswers" type="checkbox" checked>附答案頁</label>
+              <button class="primary" id="generateWorksheetButton" type="button">產生考卷</button>
+            </div>
+          </div>
+
+          <div class="builder-feedback" id="worksheetFeedback" aria-live="polite"></div>
+        </section>
+
+        <section class="worksheet-empty" id="worksheetEmpty">
+          完成上方設定後，按「產生考卷」預覽固定 A4 版面。
+        </section>
+
+        <section class="worksheet-output" id="worksheetOutput" hidden>
+          <div class="worksheet-output-toolbar">
+            <h2>考卷預覽</h2>
+            <div class="action-group">
+              <button class="primary" id="printWorksheetButton" type="button">列印／儲存 PDF</button>
+              <button id="downloadWorksheetButton" type="button">下載文字版</button>
+              <button class="ghost" id="regenerateWorksheetButton" type="button">重新產生</button>
+            </div>
+          </div>
+          <div class="worksheet-preview-shell" id="worksheetPreview"></div>
         </section>
       </main>
     </section>
@@ -2002,11 +2420,14 @@
         homeScreen: document.getElementById("homeScreen"),
         practiceScreen: document.getElementById("practiceScreen"),
         quizScreen: document.getElementById("quizScreen"),
+        worksheetScreen: document.getElementById("worksheetScreen"),
         openPractice: document.getElementById("openPracticeButton"),
         openQuiz: document.getElementById("openQuizButton"),
+        openWorksheet: document.getElementById("openWorksheetButton"),
         practiceHome: document.getElementById("practiceHomeButton"),
         quizHome: document.getElementById("quizHomeButton"),
         resultHome: document.getElementById("resultHomeButton"),
+        worksheetHome: document.getElementById("worksheetHomeButton"),
         abandonDialog: document.getElementById("abandonQuizDialog"),
         continueQuiz: document.getElementById("continueQuizButton"),
         confirmAbandonQuiz: document.getElementById("confirmAbandonQuizButton"),
@@ -2045,7 +2466,19 @@
         quizStrengthText: document.getElementById("quizStrengthText"),
         quizWeaknessText: document.getElementById("quizWeaknessText"),
         quizCategoryResults: document.getElementById("quizCategoryResults"),
-        retryQuiz: document.getElementById("retryQuizButton")
+        retryQuiz: document.getElementById("retryQuizButton"),
+        worksheetTitle: document.getElementById("worksheetTitle"),
+        worksheetCount: document.getElementById("worksheetCount"),
+        worksheetValueType: document.getElementById("worksheetValueType"),
+        worksheetIncludeAnswers: document.getElementById("worksheetIncludeAnswers"),
+        worksheetFeedback: document.getElementById("worksheetFeedback"),
+        worksheetEmpty: document.getElementById("worksheetEmpty"),
+        worksheetOutput: document.getElementById("worksheetOutput"),
+        worksheetPreview: document.getElementById("worksheetPreview"),
+        generateWorksheet: document.getElementById("generateWorksheetButton"),
+        printWorksheet: document.getElementById("printWorksheetButton"),
+        downloadWorksheet: document.getElementById("downloadWorksheetButton"),
+        regenerateWorksheet: document.getElementById("regenerateWorksheetButton")
       };
 
       const state = {
@@ -2068,6 +2501,12 @@
         startedAt: 0,
         elapsedSeconds: 0,
         timerId: null
+      };
+
+      const worksheetState = {
+        title: "",
+        items: [],
+        includeAnswers: true
       };
 
       function randInt(min, max) {
@@ -2303,6 +2742,7 @@
         els.homeScreen.hidden = name !== "home";
         els.practiceScreen.hidden = name !== "practice";
         els.quizScreen.hidden = name !== "quiz";
+        els.worksheetScreen.hidden = name !== "worksheet";
         window.scrollTo({ top: 0, behavior: "auto" });
       }
 
@@ -2578,6 +3018,191 @@
         window.scrollTo({ top: 0, behavior: "auto" });
       }
 
+      function chunkItems(items, size) {
+        const chunks = [];
+        for (let index = 0; index < items.length; index += size) {
+          chunks.push(items.slice(index, index + size));
+        }
+        return chunks;
+      }
+
+      function buildWorksheetFormulaList(groups, count) {
+        const pools = Object.fromEntries(groups.map((group) => [group, []]));
+        const groupSequence = shuffle(Array.from(
+          { length: count },
+          (_, index) => groups[index % groups.length]
+        ));
+
+        return groupSequence.map((group) => {
+          if (!pools[group].length) {
+            pools[group] = shuffle(formulas.filter((formula) => formula.group === group));
+          }
+          return pools[group].shift();
+        });
+      }
+
+      function renderPrintableFormula(formula, ctx) {
+        const htmlBox = document.createElement("div");
+        htmlBox.innerHTML = formula.render(ctx);
+        htmlBox.querySelectorAll("input").forEach((input) => {
+          const span = document.createElement("span");
+          span.className = `paper-blank${input.classList.contains("sign") ? " sign" : ""}`;
+          span.innerHTML = "&nbsp;";
+          input.replaceWith(span);
+        });
+
+        const textBox = document.createElement("div");
+        textBox.innerHTML = formula.render(ctx);
+        textBox.querySelectorAll("input").forEach((input) => {
+          const blankText = input.classList.contains("sign") ? "（　）" : "__________";
+          input.replaceWith(document.createTextNode(blankText));
+        });
+
+        return {
+          html: htmlBox.innerHTML,
+          text: textBox.textContent.replace(/\s+/g, " ").trim()
+        };
+      }
+
+      function generateWorksheet() {
+        const title = els.worksheetTitle.value.trim() || "乘法公式練習考卷";
+        const count = Number(els.worksheetCount.value);
+        const groups = Array.from(document.querySelectorAll('input[name="worksheetGroup"]:checked'))
+          .map((input) => input.value);
+
+        if (!Number.isInteger(count) || count < 1 || count > 40) {
+          showWorksheetFeedback("題目數量請輸入 1 到 40 的整數。", true);
+          return;
+        }
+        if (!groups.length) {
+          showWorksheetFeedback("請至少選擇一種題目類型。", true);
+          return;
+        }
+
+        const formulaList = buildWorksheetFormulaList(groups, count);
+        const valueType = els.worksheetValueType.value;
+        worksheetState.title = title;
+        worksheetState.includeAnswers = els.worksheetIncludeAnswers.checked;
+        worksheetState.items = formulaList.map((formula) => {
+          const ctx = makeContext(Boolean(formula.usesMN), valueType);
+          const answerSets = instantiateAnswers(formula, ctx);
+          const printable = renderPrintableFormula(formula, ctx);
+          return {
+            label: formula.label,
+            html: printable.html,
+            text: printable.text,
+            answer: answerSetsText(answerSets)
+          };
+        });
+
+        renderWorksheetPreview();
+        els.worksheetEmpty.hidden = true;
+        els.worksheetOutput.hidden = false;
+        showWorksheetFeedback(`已產生 ${count} 題考卷。`, false);
+        els.worksheetOutput.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function renderWorksheetPreview() {
+        const questionPages = chunkItems(worksheetState.items, 8)
+          .map((items, index) => ({
+            type: "questions",
+            items,
+            start: index * 8
+          }));
+        const answerPages = worksheetState.includeAnswers
+          ? chunkItems(worksheetState.items, 24).map((items, index) => ({
+              type: "answers",
+              items,
+              start: index * 24
+            }))
+          : [];
+        const pages = [...questionPages, ...answerPages];
+
+        els.worksheetPreview.innerHTML = pages.map((page, pageIndex) => {
+          const isAnswers = page.type === "answers";
+          const headerTitle = isAnswers
+            ? `${worksheetState.title} - 解答`
+            : worksheetState.title;
+          const meta = isAnswers
+            ? ""
+            : `
+              <div class="paper-meta">
+                <span>班級：____________</span>
+                <span>姓名：____________</span>
+                <span>座號：______</span>
+                <span>得分：______</span>
+              </div>
+              <div class="paper-instruction">
+                <span>請在空格中填入正確答案。</span>
+                <span>共 ${worksheetState.items.length} 題</span>
+              </div>
+            `;
+          const listItems = page.items.map((item) => isAnswers
+            ? `<li><div class="answer-line"><b>${escapeHtml(item.label)}</b><br>答案：${escapeHtml(item.answer)}</div></li>`
+            : `<li><div class="paper-formula">${item.html}</div></li>`
+          ).join("");
+
+          return `
+            <article class="paper-page${isAnswers ? " answer-page" : ""}">
+              <header class="paper-header">
+                <h1>${escapeHtml(headerTitle)}</h1>
+                ${meta}
+              </header>
+              <ol class="paper-question-list" start="${page.start + 1}">
+                ${listItems}
+              </ol>
+              <footer class="paper-footer">
+                <span>${escapeHtml(worksheetState.title)}</span>
+                <span>第 ${pageIndex + 1} / ${pages.length} 頁</span>
+              </footer>
+            </article>
+          `;
+        }).join("");
+      }
+
+      function showWorksheetFeedback(text, isBad) {
+        els.worksheetFeedback.textContent = text;
+        els.worksheetFeedback.className = `builder-feedback${isBad ? " bad" : ""}`;
+      }
+
+      function worksheetTextContent() {
+        const lines = [
+          worksheetState.title,
+          "=".repeat(Math.max(12, worksheetState.title.length * 2)),
+          "班級：____________　姓名：____________　座號：______　得分：______",
+          `共 ${worksheetState.items.length} 題`,
+          ""
+        ];
+        worksheetState.items.forEach((item, index) => {
+          lines.push(`${index + 1}. ${item.text}`, "");
+        });
+        if (worksheetState.includeAnswers) {
+          lines.push("", `${worksheetState.title} - 解答`, "=".repeat(24), "");
+          worksheetState.items.forEach((item, index) => {
+            lines.push(`${index + 1}. [${item.label}] ${item.answer}`);
+          });
+        }
+        return lines.join("\r\n");
+      }
+
+      function downloadWorksheetText() {
+        if (!worksheetState.items.length) return;
+        const safeName = worksheetState.title
+          .replace(/[<>:"/\\|?*\u0000-\u001F]/g, "_")
+          .trim() || "乘法公式考卷";
+        const blob = new Blob([`\uFEFF${worksheetTextContent()}`], {
+          type: "text/plain;charset=utf-8"
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${safeName}.txt`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
       function addHistory(formula, answerText) {
         state.stats.history.unshift({
           label: formula.label,
@@ -2661,9 +3286,17 @@
         if (!quizState.questions.length || quizState.finished) startQuiz();
         else showScreen("quiz");
       });
+      els.openWorksheet.addEventListener("click", () => showScreen("worksheet"));
       els.practiceHome.addEventListener("click", () => showScreen("home"));
       els.quizHome.addEventListener("click", requestQuizHome);
       els.resultHome.addEventListener("click", () => showScreen("home"));
+      els.worksheetHome.addEventListener("click", () => showScreen("home"));
+      els.generateWorksheet.addEventListener("click", generateWorksheet);
+      els.regenerateWorksheet.addEventListener("click", generateWorksheet);
+      els.printWorksheet.addEventListener("click", () => {
+        if (worksheetState.items.length) window.print();
+      });
+      els.downloadWorksheet.addEventListener("click", downloadWorksheetText);
       els.continueQuiz.addEventListener("click", () => {
         closeAbandonDialog();
         els.quizHome.focus();
