@@ -104,6 +104,18 @@
       background: transparent;
     }
 
+    button.danger {
+      border-color: var(--rose);
+      background: var(--rose);
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    button.danger:hover {
+      border-color: #8f1933;
+      background: #8f1933;
+    }
+
     .app-shell {
       min-height: 100vh;
     }
@@ -745,6 +757,44 @@
       flex-wrap: wrap;
     }
 
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      background: rgba(32, 33, 36, 0.48);
+      padding: 18px;
+    }
+
+    .confirm-dialog {
+      width: min(440px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 22px 60px rgba(32, 33, 36, 0.28);
+      padding: 24px;
+    }
+
+    .confirm-dialog h2 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .confirm-dialog p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+
     .history {
       display: grid;
       gap: 8px;
@@ -912,8 +962,8 @@
 
           <article class="mode-card quiz">
             <span class="mode-label">小測驗區</span>
-            <h2>20 題小測驗</h2>
-            <p>每題 5 分，答題後立即鎖定；完成後查看總分與各題型強弱項。</p>
+            <h2>10 題小測驗</h2>
+            <p>每題 10 分，答題後立即鎖定；完成後查看總分、作答時間與各題型強弱項。</p>
             <button id="openQuizButton" type="button">開始小測驗</button>
           </article>
         </div>
@@ -1005,16 +1055,17 @@
       <header class="topbar">
         <div class="topbar-inner">
           <div class="brand">
-            <div class="brand-mark">20</div>
+            <div class="brand-mark">10</div>
             <div>
               <h1>乘法公式小測驗</h1>
-              <p>20 題，每題 5 分，滿分 100 分</p>
+              <p>10 題，每題 10 分，滿分 100 分</p>
             </div>
           </div>
           <div class="topbar-actions">
             <div class="score-strip" aria-label="測驗進度">
-              <div class="metric"><span>目前題數</span><strong id="quizQuestionMetric">1 / 20</strong></div>
+              <div class="metric"><span>目前題數</span><strong id="quizQuestionMetric">1 / 10</strong></div>
               <div class="metric"><span>目前得分</span><strong id="quizScoreMetric">0</strong></div>
+              <div class="metric"><span>作答時間</span><strong id="quizTimer">00:00</strong></div>
             </div>
             <button class="ghost" id="quizHomeButton" type="button">回首頁</button>
           </div>
@@ -1050,7 +1101,7 @@
             <div class="quiz-progress-track" aria-hidden="true">
               <div class="quiz-progress-fill" id="quizProgressFill"></div>
             </div>
-            <p class="quiz-progress-text" id="quizProgressText">0 / 20 已作答</p>
+            <p class="quiz-progress-text" id="quizProgressText">0 / 10 已作答</p>
             <div class="question-grid" id="quizQuestionGrid" aria-label="題目作答狀態"></div>
             <div class="quiz-live-score">
               累積得分
@@ -1091,6 +1142,17 @@
         </section>
       </main>
     </section>
+
+    <div class="dialog-backdrop" id="abandonQuizDialog" hidden>
+      <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="abandonQuizTitle" aria-describedby="abandonQuizDescription">
+        <h2 id="abandonQuizTitle">是否放棄本次作答？</h2>
+        <p id="abandonQuizDescription">目前題目、分數與作答時間都會清除，回到小測驗區後將重新開始。</p>
+        <div class="dialog-actions">
+          <button class="primary" id="continueQuizButton" type="button">繼續作答</button>
+          <button class="danger" id="confirmAbandonQuizButton" type="button">放棄並回首頁</button>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
@@ -1932,6 +1994,9 @@
         { id: "coefficient-square", label: "含係數平方" },
         { id: "difference-product", label: "平方差公式" }
       ];
+      const QUIZ_TOTAL = 10;
+      const QUIZ_POINTS = 10;
+      const QUIZ_MAX_SCORE = QUIZ_TOTAL * QUIZ_POINTS;
 
       const els = {
         homeScreen: document.getElementById("homeScreen"),
@@ -1942,6 +2007,9 @@
         practiceHome: document.getElementById("practiceHomeButton"),
         quizHome: document.getElementById("quizHomeButton"),
         resultHome: document.getElementById("resultHomeButton"),
+        abandonDialog: document.getElementById("abandonQuizDialog"),
+        continueQuiz: document.getElementById("continueQuizButton"),
+        confirmAbandonQuiz: document.getElementById("confirmAbandonQuizButton"),
         category: document.getElementById("categorySelect"),
         valueType: document.getElementById("valueSelect"),
         formula: document.getElementById("formulaBox"),
@@ -1960,6 +2028,7 @@
         quizResultView: document.getElementById("quizResultView"),
         quizQuestionMetric: document.getElementById("quizQuestionMetric"),
         quizScoreMetric: document.getElementById("quizScoreMetric"),
+        quizTimer: document.getElementById("quizTimer"),
         quizGroupTag: document.getElementById("quizGroupTag"),
         quizSourceTag: document.getElementById("quizSourceTag"),
         quizContext: document.getElementById("quizContextValues"),
@@ -1995,7 +2064,10 @@
         answered: false,
         score: 0,
         results: [],
-        finished: false
+        finished: false,
+        startedAt: 0,
+        elapsedSeconds: 0,
+        timerId: null
       };
 
       function randInt(min, max) {
@@ -2243,10 +2315,83 @@
         return copy;
       }
 
+      function formatQuizTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+      }
+
+      function updateQuizTimer() {
+        if (!quizState.startedAt) return;
+        quizState.elapsedSeconds = Math.floor((Date.now() - quizState.startedAt) / 1000);
+        els.quizTimer.textContent = formatQuizTime(quizState.elapsedSeconds);
+      }
+
+      function startQuizTimer() {
+        if (quizState.timerId !== null) window.clearInterval(quizState.timerId);
+        quizState.startedAt = Date.now();
+        quizState.elapsedSeconds = 0;
+        els.quizTimer.textContent = "00:00";
+        quizState.timerId = window.setInterval(updateQuizTimer, 250);
+      }
+
+      function stopQuizTimer() {
+        updateQuizTimer();
+        if (quizState.timerId !== null) {
+          window.clearInterval(quizState.timerId);
+          quizState.timerId = null;
+        }
+      }
+
+      function resetActiveQuiz() {
+        if (quizState.timerId !== null) {
+          window.clearInterval(quizState.timerId);
+        }
+        quizState.questions = [];
+        quizState.index = 0;
+        quizState.ctx = null;
+        quizState.answerSets = [];
+        quizState.answered = false;
+        quizState.score = 0;
+        quizState.results = [];
+        quizState.finished = false;
+        quizState.startedAt = 0;
+        quizState.elapsedSeconds = 0;
+        quizState.timerId = null;
+
+        els.quizTimer.textContent = "00:00";
+        els.quizQuestionMetric.textContent = `1 / ${QUIZ_TOTAL}`;
+        els.quizScoreMetric.textContent = "0";
+        els.quizLiveScore.textContent = "0";
+        els.quizProgressText.textContent = `0 / ${QUIZ_TOTAL} 已作答`;
+        els.quizProgressFill.style.width = "0%";
+        els.quizQuestionGrid.innerHTML = "";
+      }
+
+      function closeAbandonDialog() {
+        els.abandonDialog.hidden = true;
+      }
+
+      function requestQuizHome() {
+        if (quizState.finished) {
+          showScreen("home");
+          return;
+        }
+        els.abandonDialog.hidden = false;
+        els.continueQuiz.focus();
+      }
+
+      function abandonQuizForHome() {
+        resetActiveQuiz();
+        closeAbandonDialog();
+        showScreen("home");
+      }
+
       function buildQuizQuestions() {
-        const selected = QUIZ_GROUPS.flatMap((group) => {
+        const groupOrder = shuffle(QUIZ_GROUPS);
+        const selected = groupOrder.flatMap((group, index) => {
           const pool = shuffle(formulas.filter((formula) => formula.group === group.id));
-          return pool.slice(0, 5);
+          return pool.slice(0, index < 2 ? 3 : 2);
         });
         return shuffle(selected);
       }
@@ -2260,6 +2405,7 @@
         quizState.score = 0;
         quizState.results = [];
         quizState.finished = false;
+        startQuizTimer();
         els.quizQuestionView.hidden = false;
         els.quizResultView.hidden = true;
         showScreen("quiz");
@@ -2281,7 +2427,7 @@
         els.quizFeedback.textContent = "準備作答";
         els.quizSubmit.disabled = false;
         els.quizNext.disabled = true;
-        els.quizNext.textContent = quizState.index === 19 ? "查看成績" : "下一題";
+        els.quizNext.textContent = quizState.index === QUIZ_TOTAL - 1 ? "查看成績" : "下一題";
 
         const inputs = Array.from(els.quizFormula.querySelectorAll("input"));
         inputs.forEach((input) => {
@@ -2319,7 +2465,7 @@
         const isCorrect = quizState.answerSets.some((set) => answerSetMatches(raw, set));
         const answerText = answerSetsText(quizState.answerSets);
         quizState.answered = true;
-        if (isCorrect) quizState.score += 5;
+        if (isCorrect) quizState.score += QUIZ_POINTS;
         quizState.results.push({
           group: formula.group,
           label: formula.label,
@@ -2335,7 +2481,7 @@
 
         if (isCorrect) {
           els.quizFeedback.className = "feedback good";
-          els.quizFeedback.textContent = `答對，獲得 5 分。答案：${answerText}`;
+          els.quizFeedback.textContent = `答對，獲得 ${QUIZ_POINTS} 分。答案：${answerText}`;
         } else {
           els.quizFeedback.className = "feedback bad";
           els.quizFeedback.textContent = `答錯。正確答案：${answerText}`;
@@ -2347,7 +2493,7 @@
 
       function nextQuizQuestion() {
         if (!quizState.answered) return;
-        if (quizState.index === 19) {
+        if (quizState.index === QUIZ_TOTAL - 1) {
           finishQuiz();
           return;
         }
@@ -2357,12 +2503,12 @@
 
       function renderQuizProgress() {
         const answeredCount = quizState.results.length;
-        els.quizQuestionMetric.textContent = `${Math.min(quizState.index + 1, 20)} / 20`;
+        els.quizQuestionMetric.textContent = `${Math.min(quizState.index + 1, QUIZ_TOTAL)} / ${QUIZ_TOTAL}`;
         els.quizScoreMetric.textContent = String(quizState.score);
         els.quizLiveScore.textContent = String(quizState.score);
-        els.quizProgressText.textContent = `${answeredCount} / 20 已作答`;
-        els.quizProgressFill.style.width = `${answeredCount * 5}%`;
-        els.quizQuestionGrid.innerHTML = Array.from({ length: 20 }, (_, index) => {
+        els.quizProgressText.textContent = `${answeredCount} / ${QUIZ_TOTAL} 已作答`;
+        els.quizProgressFill.style.width = `${(answeredCount / QUIZ_TOTAL) * 100}%`;
+        els.quizQuestionGrid.innerHTML = Array.from({ length: QUIZ_TOTAL }, (_, index) => {
           const result = quizState.results[index];
           let status = "";
           if (result) status = result.correct ? "correct" : "wrong";
@@ -2373,49 +2519,53 @@
 
       function finishQuiz() {
         quizState.finished = true;
+        stopQuizTimer();
         els.quizQuestionView.hidden = true;
         els.quizResultView.hidden = false;
         els.quizFinalScore.textContent = String(quizState.score);
-        els.quizQuestionMetric.textContent = "20 / 20";
+        els.quizQuestionMetric.textContent = `${QUIZ_TOTAL} / ${QUIZ_TOTAL}`;
         els.quizScoreMetric.textContent = String(quizState.score);
 
-        const correctCount = quizState.score / 5;
+        const correctCount = quizState.score / QUIZ_POINTS;
         let message;
-        if (quizState.score >= 90) message = "乘法公式掌握得很穩定，可以繼續挑戰更複雜的係數。";
-        else if (quizState.score >= 70) message = "主要公式已經掌握，再針對錯題類型加強會更穩。";
-        else if (quizState.score >= 60) message = "基本概念已建立，建議先回練習區補強較弱的題型。";
+        if (quizState.score >= QUIZ_MAX_SCORE * 0.9) message = "乘法公式掌握得很穩定，可以繼續挑戰更複雜的係數。";
+        else if (quizState.score >= QUIZ_MAX_SCORE * 0.7) message = "主要公式已經掌握，再針對錯題類型加強會更穩。";
+        else if (quizState.score >= QUIZ_MAX_SCORE * 0.6) message = "基本概念已建立，建議先回練習區補強較弱的題型。";
         else message = "先回練習區逐題熟悉公式，再測一次會更有把握。";
-        els.quizResultMessage.textContent = `答對 ${correctCount} 題、答錯 ${20 - correctCount} 題。${message}`;
+        els.quizResultMessage.textContent = `答對 ${correctCount} 題、答錯 ${QUIZ_TOTAL - correctCount} 題，作答時間 ${formatQuizTime(quizState.elapsedSeconds)}。${message}`;
 
         const summaries = QUIZ_GROUPS.map((group) => {
           const groupResults = quizState.results.filter((result) => result.group === group.id);
           return {
             ...group,
             correct: groupResults.filter((result) => result.correct).length,
-            total: groupResults.length
+            total: groupResults.length,
+            accuracy: groupResults.length
+              ? groupResults.filter((result) => result.correct).length / groupResults.length
+              : 0
           };
         });
-        const strongest = Math.max(...summaries.map((item) => item.correct));
-        const weakest = Math.min(...summaries.map((item) => item.correct));
-        const strongestLabels = summaries.filter((item) => item.correct === strongest).map((item) => item.label);
-        const weakestLabels = summaries.filter((item) => item.correct === weakest).map((item) => item.label);
+        const strongest = Math.max(...summaries.map((item) => item.accuracy));
+        const weakest = Math.min(...summaries.map((item) => item.accuracy));
+        const strongestItems = summaries.filter((item) => item.accuracy === strongest);
+        const weakestItems = summaries.filter((item) => item.accuracy === weakest);
 
         if (strongest === weakest) {
-          els.quizStrengthText.textContent = `四種題型表現一致，每類答對 ${strongest} / 5 題。`;
-          els.quizWeaknessText.textContent = strongest === 5
+          els.quizStrengthText.textContent = `四種題型表現一致，平均正確率 ${Math.round(strongest * 100)}%。`;
+          els.quizWeaknessText.textContent = strongest === 1
             ? "沒有明顯弱項，四種題型都完全答對。"
             : "目前沒有單一弱項，可依序複習四種題型。";
         } else {
           els.quizStrengthText.textContent = strongest === 0
             ? "目前尚未形成明顯強項。"
-            : `${strongestLabels.join("、")}，答對 ${strongest} / 5 題。`;
-          els.quizWeaknessText.textContent = weakest === 5
+            : strongestItems.map((item) => `${item.label} ${item.correct} / ${item.total} 題`).join("、");
+          els.quizWeaknessText.textContent = weakest === 1
             ? "沒有明顯弱項。"
-            : `${weakestLabels.join("、")}，答對 ${weakest} / 5 題。`;
+            : weakestItems.map((item) => `${item.label} ${item.correct} / ${item.total} 題`).join("、");
         }
 
         els.quizCategoryResults.innerHTML = summaries.map((item) => {
-          const accuracy = item.total ? item.correct / item.total : 0;
+          const accuracy = item.accuracy;
           const level = accuracy >= 0.8 ? "strong" : accuracy < 0.6 ? "weak" : "";
           return `
             <article class="category-result ${level}">
@@ -2512,8 +2662,22 @@
         else showScreen("quiz");
       });
       els.practiceHome.addEventListener("click", () => showScreen("home"));
-      els.quizHome.addEventListener("click", () => showScreen("home"));
+      els.quizHome.addEventListener("click", requestQuizHome);
       els.resultHome.addEventListener("click", () => showScreen("home"));
+      els.continueQuiz.addEventListener("click", () => {
+        closeAbandonDialog();
+        els.quizHome.focus();
+      });
+      els.confirmAbandonQuiz.addEventListener("click", abandonQuizForHome);
+      els.abandonDialog.addEventListener("click", (event) => {
+        if (event.target === els.abandonDialog) closeAbandonDialog();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !els.abandonDialog.hidden) {
+          closeAbandonDialog();
+          els.quizHome.focus();
+        }
+      });
 
       renderStats();
       renderHistory();
